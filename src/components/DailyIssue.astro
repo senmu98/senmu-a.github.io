@@ -1,0 +1,128 @@
+---
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Clipboard, Code2, Library, Search, X } from 'lucide-astro'
+import { bySection, href, type Issue, type Post } from '../lib/data'
+import type { Paper } from '../lib/papers'
+import type { NewsItem } from '../lib/news'
+import IssueRows from './IssueRows.astro'
+
+interface Props { post: Post; issue: Issue }
+const { post, issue } = Astro.props
+const papers = 'listUrl' in issue ? issue : undefined
+const questions = 'questions' in issue ? issue.questions : []
+const { groups, lead } = issue
+const items = groups.flatMap<NewsItem | Paper>(group=>group.items)
+const codeCount = items.filter(item=>'code' in item && item.code).length
+const picks = groups.find(group=>group.name==='优先读')?.items ?? []
+const label = papers ? '论文' : '资讯'
+const unit = papers ? '篇' : '条'
+const tickets = picks.map(item => {
+  if ('source' in item) return {id:item.id, name:'优先读', source:item.source, title:item.title}
+  const parts = /^([^｜]{1,32})｜(.+)$/.exec(item.title)
+  return {id:item.id, name:parts?.[1] ?? '优先读', source:'arXiv '+item.arxiv, title:parts?.[2] ?? item.title}
+})
+const editions = bySection(post.section)
+const position = editions.findIndex(p => p.slug === post.slug)
+const previous = editions[position + 1]
+const next = editions[position - 1]
+const weekday = new Date(post.date + 'T00:00:00Z').toLocaleDateString('zh-CN',{weekday:'long', timeZone:'UTC'})
+const tones = {'优先读':'blue', '工程与研究':'green', '产品与行业':'ochre', '开源工具':'violet', '值得一看':'green', '其余归档':'violet'}
+const pad = (n:number) => String(n).padStart(2,'0')
+---
+<div class="digest wrap" data-date={post.date} data-kind={post.section} data-unit={unit} data-label={label}>
+  <div class="issue-line">
+    <a href={href(post.section+'/#editions')}><Library size={15}/> {label}归档</a>
+    {previous && <a href={previous.path}><ArrowLeft size={14}/> 上一期</a>}
+    {next && <a href={next.path}>下一期 <ArrowRight size={14}/></a>}
+    <button type="button" class="brief-copy interactive" data-copy><Clipboard size={14}/><span aria-live="polite">{papers?'复制 Markdown':'复制简报'}</span></button>
+    <pre hidden data-brief>{papers ? '# 森木 AI 论文选读 · '+post.date+'\n\n'+post.body : post.body}</pre>
+  </div>
+  <header class:list={['issue-hero',{'no-picks': !picks.length}]}>
+    <div class="lead">
+      <div class="issue-label">ISSUE #{String(editions.length-position).padStart(3,'0')} <i/> {weekday} <i/> <time datetime={post.date}>{post.date}</time></div>
+      <h1>{papers?'AI 论文选读':'AI 资讯日报'}</h1>
+      {lead && <p>{lead}</p>}
+      <div class="metrics">
+        {papers ? <a href={papers.listUrl} target="_blank" rel="noopener noreferrer" title="在 Hugging Face 查看当日收录"><b>{items.length}</b> 篇收录 <ArrowUpRight size={14}/></a>
+          : <span><b>{items.length}</b> 条资讯</span>}
+        {picks.length>0 && <a href="#group-blue"><b>{picks.length}</b> {unit}优先读</a>}
+        {questions.length>0 && <a href="#questions"><b>{questions.length}</b> 个追问 <ArrowDownRight size={14}/></a>}
+        {papers && <span><b>{codeCount}</b> 篇附代码</span>}
+        {papers ? <span>建议阅读 {papers.duration}</span> : <span>约 <b>{post.minutes}</b> 分钟</span>}
+      </div>
+      <div class="spectrum" aria-hidden="true">
+        {groups.map(g => <span data-tone={tones[g.name]} style={{flex:g.items.length}}></span>)}
+      </div>
+    </div>
+    {picks.length>0 && <div class="tickets" aria-label="优先阅读">
+      {tickets.map((item,i) => <a class="ticket" href={'#'+item.id} data-read={item.id}>
+        <span class="serial">{pad(i+1)}</span>
+        <span><small><span>{item.name}</span> <i/> {item.source}</small><strong>{item.title}</strong></span>
+        <ArrowUpRight size={18}/>
+      </a>)}
+    </div>}
+  </header>
+  <div class="digest-tools interactive">
+    <div class="tool-line">
+      <label class="query"><Search size={16}/><input type="search" placeholder={papers?'搜索论文标题、研究方向或 arXiv 编号':'搜索本期标题、来源或关键词'} aria-label={'搜索本期'+label} autocomplete="off"/></label>
+      {papers && codeCount>0 && <button type="button" class="code-filter" aria-pressed="false"><Code2 size={16}/> 有代码 <span>{codeCount}</span></button>}
+      <button type="button" class="saved-filter" aria-pressed="false"><Bookmark size={15}/> 本期待读 <span data-total>0</span></button>
+      <div class="density" role="group" aria-label="显示密度">
+        <button type="button" data-view="normal" aria-pressed="true">摘要</button>
+        <button type="button" data-view="compact" aria-pressed="false">精简</button>
+      </div>
+    </div>
+    <div class="tool-line categories" role="group" aria-label="筛选栏目">
+      <button type="button" data-group="" aria-pressed="true">全部 <span>{items.length}</span></button>
+      {groups.map(g => <button type="button" data-group={g.name} data-tone={tones[g.name]} aria-pressed="false"><i/>{g.name} <span>{g.items.length}</span></button>)}
+      <output aria-live="polite" data-matches></output>
+    </div>
+  </div>
+
+  <div class="empty" hidden>
+    <p></p><button type="button" data-reset>查看全部{label}</button>
+  </div>
+  {groups.map((g,i) => <section class="digest-group" data-section={g.name} data-tone={tones[g.name]} id={papers?'section-'+(i+1):'group-'+tones[g.name]}>
+    <div class="group-title"><h2 id={papers?'group-'+tones[g.name]:undefined}>{g.name}</h2><span>{pad(g.items.length)} {unit}</span></div>
+    {g.name==='其余归档' ?
+      <details>
+        <summary><span>展开归档论文与原文链接</span><span>收起归档论文</span></summary>
+        <IssueRows items={g.items}/>
+      </details>
+      : <IssueRows items={g.items}/>}
+  </section>)}
+
+  {questions.length>0 && <section id="questions" class="digest-group" data-tone="rust">
+    <div class="group-title"><h2>值得追问</h2><span>{pad(questions.length)} 个问题</span></div>
+    <div class="inquiries">
+      {questions.map((q,i) => <article>
+        <span>Q{pad(i+1)}</span>
+        <h3>{q.title}</h3>
+        <p>{q.body}</p>
+        <div>{q.refs.map(ref => {
+          const item=items.find(it=>it.id===ref)!
+          return <a href={'#'+ref} data-read={ref} title={item.title} aria-label={'查看依据 '+item.title}>{ref} · {'source' in item ? item.source : item.arxiv} <ArrowUpRight size={13}/></a>
+        })}</div>
+      </article>)}
+    </div>
+  </section>}
+  <dialog class="reader" aria-labelledby="reading-title">
+    <div class="reader-bar">
+      <button type="button" data-exit aria-label="关闭详情" autofocus><X size={20}/></button>
+      <span data-progress></span>
+      <button type="button" data-step="-1" aria-label={'上一'+unit}><ArrowLeft size={18}/></button>
+      <button type="button" data-step="1" aria-label={'下一'+unit}><ArrowRight size={18}/></button>
+    </div>
+    <div class="reader-scroll">
+      <div class="issue-label" data-reader-label></div>
+      <h2 id="reading-title" aria-live="polite"></h2>
+      <div data-reader-body></div>
+      <div class="reader-links">
+        {!papers && <a data-original target="_blank" rel="noopener noreferrer">阅读原文 <ArrowUpRight size={16}/></a>}
+        <button type="button" class="flag" data-reader-save aria-pressed="false"><Bookmark size={16}/><span>稍后阅读</span></button>
+      </div>
+    </div>
+  </dialog>
+</div>
+<script>
+  import '../lib/digest'
+</script>

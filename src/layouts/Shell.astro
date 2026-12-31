@@ -3,6 +3,7 @@ import { ArrowUp, Search, Github, Menu, X, Moon, Sun, Rss } from 'lucide-astro'
 import '@fontsource/newsreader/latin-600.css'
 import '@fontsource/noto-serif-sc/600.css'
 import '../styles/site.css'
+import digestStyles from '../styles/digest.css?url'
 import { github, href, intro, nav } from '../lib/data'
 interface Props {title?: string; active?: string; description?:string}
 const {title,active='home',description=intro}=Astro.props
@@ -15,6 +16,7 @@ const links = Object.entries(nav).map(([key,text])=>({text,key,path:href(key==='
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{headline}</title>
+  {(active==='news' || active==='papers') && <link rel="stylesheet" href={digestStyles}/>}
   <meta name="description" content={description}/>
   <meta name="theme-color" content="#fbf9f3" />
   <link rel="icon" href={href('favicon.svg')} type="image/svg+xml"/>

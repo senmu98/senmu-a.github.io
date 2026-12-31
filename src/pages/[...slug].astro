@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, Clock3 } from 'lucide-astro'
 import Shell from '../layouts/Shell.astro'
+import DailyIssue from '../components/DailyIssue.astro'
 import { posts, sections, href, bySection, type Post } from '../lib/data'
 import { render } from '../lib/render'
 interface Props { post:Post }
@@ -8,13 +9,14 @@ export function getStaticPaths(){
   return posts.map(post=>({params:{slug:post.slug},props:{post}}))
 }
 const {post}=Astro.props
-const {html,toc}=await render(post)
+const {html,toc}=post.issue ? {html:'', toc:[]} : await render(post)
 const related=bySection(post.section)
 const index=related.findIndex(item=>item.slug===post.slug)
 const older=related[index+1]
 const newer=related[index-1]
 ---
 <Shell title={post.title} active={post.section} description={post.summary}>
+  {post.issue ? <DailyIssue post={post} issue={post.issue}/> :
   <div class:list={['post-page',{'with-toc':toc.length>=3}]}>
     <article>
       <a class="back" href={href(post.section+'/')}><ArrowLeft size={16}/>{sections[post.section]}</a>
@@ -28,5 +30,5 @@ const newer=related[index-1]
       </div>
     </article>
     {toc.length>=3 && <aside class="toc"><strong>本文目录</strong>{toc.map(h=><a href={'#'+h.id}>{h.text}</a>)}</aside>}
-  </div>
+  </div>}
 </Shell>

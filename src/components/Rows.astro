@@ -3,11 +3,17 @@ import { ArrowUpRight } from 'lucide-astro'
 import type { Post } from '../lib/data'
 interface Props {items:Post[]}
 const {items}=Astro.props
+function rowTitle(post:Post) {
+  if (!post.issue) return post.title
+  const count = post.issue.groups.reduce((sum,g)=>sum+g.items.length,0)
+  const unit = post.section === 'papers' ? ' 篇' : ' 条'
+  return post.issue.groups[0].items[0].title + (count>1 ? ' 等 '+count+unit : '')
+}
 ---
 <div class="rows">
   {items.map(post=><a class="entry" data-tag={post.tag} href={post.path}>
     <time datetime={post.date}>{post.date.replaceAll('-','.')}</time>
-    <span class="entry-title">{post.title}</span>
+    <span class="entry-title">{rowTitle(post)}</span>
     <span class="entry-tag">{post.tag}</span>
     <ArrowUpRight size={17} strokeWidth={1.6}/>
   </a>)}

@@ -1,6 +1,7 @@
 ---
 import { ArrowUpRight, ArrowRight, Github, Rss } from 'lucide-astro'
 import Shell from '../layouts/Shell.astro'
+import DailyIssue from '../components/DailyIssue.astro'
 import Rows from '../components/Rows.astro'
 import { bySection, sections, posts, reading, github, href } from '../lib/data'
 const headings = {notes:'TECH NOTES', weekly:'WEEKLY JOURNAL', about:'ABOUT ME', papers:'PAPERS', news:'AI DIGEST', archive:'ARCHIVE'}
@@ -10,16 +11,18 @@ export function getStaticPaths(){
 }
 const key=Astro.params.collection as keyof typeof titles
 const articles=key==='archive'?posts.filter(p=>p.section!=='about'):bySection(key)
+const latest = key === 'news' || key === 'papers' ? articles[0] : undefined
 const subjects=[...new Set(articles.map(p=>p.tag))]
 const years=[...new Set(articles.map(p=>p.date.slice(0,4)))]
 const ai = key==='papers' || key==='news' ? key:null
 ---
 <Shell title={titles[key]} active={key}>
-  <div class="column">
-    <div class="page-heading">
+  {latest?.issue && <DailyIssue post={latest} issue={latest.issue}/>}
+  <div class:list={['column',{'issue-archive':latest?.issue}]}>
+    {!latest?.issue && <div class="page-heading">
       <div class="eyebrow"><i></i>{headings[key]}</div>
       <h1>{titles[key]}{!ai && key!=='about' && <sup>{articles.length}</sup>}</h1>
-    </div>
+    </div>}
     {key==='about'?<div class="bio">
       <div class="prose">
         <h2>你好，我是森木。</h2>
@@ -31,8 +34,8 @@ const ai = key==='papers' || key==='news' ? key:null
       {[[href('notes/'),'技术笔记','前端、算法与工程实践'],[href('weekly/'),'每周记录','从一个个具体问题出发'],[href('papers/'),'AI 论文','智能体与软件工程'],[articles[0].path,'旧版个人介绍','2023 年的项目经历与学习计划']].map(([path,title,note])=>
         <a class="link-row" href={path}><div><strong>{title}</strong><p>{note}</p></div><ArrowRight size={19}/></a>)}
     </div>:ai?<div class="subjects">
-      {articles.length>0 && <section><h2>按日归档</h2><Rows items={articles}/></section>}
-      <h2>{ai==='papers'?'论文选读':'工程团队实践'}</h2>
+      {articles.length>0 && <section id="editions"><h2>按日归档</h2><Rows items={articles}/></section>}
+      <h2>{ai==='papers'?'延伸阅读':'工程团队实践'}</h2>
       {reading[ai].map(([title,desc,source,url])=>
         <a class="link-row external" href={url} target="_blank" rel="noreferrer"><div><small>{source}</small><h3>{title}</h3><p>{desc}</p></div><ArrowUpRight size={20}/></a>)}
       <a class="more" href={href(ai==='papers'?'news/':'papers/')}>{ai==='papers'?'浏览 AI 资讯':'浏览 AI 论文'} <ArrowRight size={17}/></a>

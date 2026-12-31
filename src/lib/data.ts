@@ -1,4 +1,8 @@
 import matter from 'gray-matter'
+import { parseNews, type Issue as NewsIssue } from './news'
+import { parsePapers, type PaperIssue } from './papers'
+
+export type Issue = NewsIssue | PaperIssue
 
 export const href = (path = '') => import.meta.env.BASE_URL.replace(/\/?$/, '/') + path.replace(/^\/+/, '')
 export const github = 'https://github.com/senmu98'
@@ -10,6 +14,7 @@ export type Section = keyof typeof sections
 export const nav = { home: '首页', ...sections }
 export type Post = {
   slug: string; title: string; date: string; section: Section; body: string
+  issue?: Issue
   tag: string; minutes: number; summary: string; search: string; path: string
 }
 
@@ -50,7 +55,16 @@ for(const [key,raw] of Object.entries(daily)){
   const section = match[1] as 'papers'|'news'
   const date = match[2]
   const body = section === 'news' ? raw : raw.replace(/^# .+[\r\n]+/,'')
-  entries.push(article(section+'/'+date, (section === 'papers' ? 'Hugging Face 论文日报' : 'AI 资讯简报') + ' · '+date, date, body, section))
+  const post = article(section+'/'+date, (section === 'papers' ? 'Hugging Face 论文日报' : 'AI 资讯简报') + ' · '+date, date, body, section)
+  post.issue = section === 'news' ? parseNews(body,date) : parsePapers(raw,date)
+  if (post.issue) {
+    post.title = (section === 'news' ? 'AI 资讯日报' : 'AI 论文选读') + ' · ' + date
+    if (post.issue.lead) post.summary = post.issue.lead.slice(0,110)
+    if ('listUrl' in post.issue) {
+      post.search += ' ' + post.issue.groups.flatMap(g=>g.items.map(item=>item.arxiv)).join(' ')
+    }
+  } else console.warn('日报使用原文排版',key)
+  entries.push(post)
 }
 export const posts = entries.sort((a,b)=>b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
 export const bySection = (section:Section)=>posts.filter(p=>p.section===section)
@@ -71,4 +85,3 @@ export const reading = {
     ['构建有效的智能体', '从可组合的工作流出发，思考什么时候需要自主决策。', 'Anthropic · 2024.12.19', 'https://www.anthropic.com/research/building-effective-agents'],
   ],
 }
-

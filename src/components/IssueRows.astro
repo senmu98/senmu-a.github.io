@@ -1,0 +1,53 @@
+---
+import { ArrowUpRight, Bookmark, ChevronRight, Code2, FlaskConical } from 'lucide-astro'
+import type { NewsItem } from '../lib/news'
+import type { Paper } from '../lib/papers'
+interface Props { items: (NewsItem | Paper)[] }
+const { items } = Astro.props
+---
+{items.map(item => {
+  const paper = 'arxiv' in item ? item : undefined
+  const news = 'source' in item ? item : undefined
+  return (
+    <article class="issue-row" id={item.id} data-code={paper?.code ? 'yes' : undefined}>
+      <div class="origin">
+        <a href={item.url} rel="noopener noreferrer" target="_blank">{news?.source ?? 'arXiv'} <ArrowUpRight size={12}/></a>
+        <span>{paper?.arxiv ?? item.id}</span>
+      </div>
+      <div class="item-text">
+        <h3>
+          <a href={paper ? '#'+item.id : item.url} data-read={item.id} target={news ? '_blank' : undefined} rel="noopener noreferrer">{item.title}</a>
+          {news?.experiment && <small><FlaskConical size={12}/>小实验</small>}
+          {paper && <small class:list={['basis', {verified:paper.basis==='已核读正文'}]}>{paper.basis}</small>}
+          {paper?.code && <a class="code-link" href={paper.code} target="_blank" rel="noopener noreferrer"><Code2 size={14}/>代码<ArrowUpRight size={12}/></a>}
+        </h3>
+        <div class="item-body">
+          {item.summary && <p>{item.summary}</p>}
+          {news?.analysis && <div class="extra"><strong>为什么值得看</strong><p>{news.analysis}</p></div>}
+          {news?.experiment && <div class="extra try"><strong>可以试试</strong><p>{news.experiment}</p></div>}
+          {paper && <div class="paper-info">
+            <div class="paper-files">
+              <a href={paper.pdf} target="_blank" rel="noopener noreferrer">PDF <ArrowUpRight size={13}/></a>
+              <a href={paper.hf} target="_blank" rel="noopener noreferrer">HF <ArrowUpRight size={13}/></a>
+            </div>
+            <div class="evidence"><b>{paper.basis}</b>{paper.reference && <span>{paper.reference}</span>}</div>
+            {paper.topics.length>0 && <div class="topics" aria-label="相关方向">{paper.topics.map(topic=><span>{topic}</span>)}</div>}
+            {paper.scores.length>0 && <dl class="scores">
+              {paper.scores.map(score=><div>
+                <dt>{score.label}</dt>
+                <dd>{score.value}<small>/5</small><meter min="0" max="5" value={score.value} aria-label={score.label}/></dd>
+              </div>)}
+            </dl>}
+            {paper.notes.map(note=><div class:list={['extra',{'boundary':note.label==='证据边界','try':note.label==='可以试试'}]}>
+              <strong>{note.label}</strong><p>{note.text}</p>
+            </div>)}
+          </div>}
+        </div>
+      </div>
+      <div class="item-actions interactive">
+        <button type="button" class="flag" data-bookmark={item.id} aria-label={'稍后阅读 '+item.title} aria-pressed="false"><Bookmark size={18}/></button>
+        <ChevronRight size={17}/>
+      </div>
+    </article>
+  )
+})}
