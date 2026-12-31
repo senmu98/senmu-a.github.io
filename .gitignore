@@ -1,4 +1,7 @@
-.vuepress/.cache
-.vuepress/.temp
-.vuepress/dist
-node_modules
+node_modules/
+.astro/
+.pnpm-store/
+dist/
+.env*
+.DS_Store
+*.log

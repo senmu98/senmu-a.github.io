@@ -1,0 +1,14 @@
+---
+import { ArrowUpRight } from 'lucide-astro'
+import type { Post } from '../lib/data'
+interface Props {items:Post[]}
+const {items}=Astro.props
+---
+<div class="rows">
+  {items.map(post=><a class="entry" data-tag={post.tag} href={post.path}>
+    <time datetime={post.date}>{post.date.replaceAll('-','.')}</time>
+    <span class="entry-title">{post.title}</span>
+    <span class="entry-tag">{post.tag}</span>
+    <ArrowUpRight size={17} strokeWidth={1.6}/>
+  </a>)}
+</div>

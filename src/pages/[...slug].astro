@@ -1,0 +1,32 @@
+---
+import { ArrowLeft, ArrowRight, Clock3 } from 'lucide-astro'
+import Shell from '../layouts/Shell.astro'
+import { posts, sections, href, bySection, type Post } from '../lib/data'
+import { render } from '../lib/render'
+interface Props { post:Post }
+export function getStaticPaths(){
+  return posts.map(post=>({params:{slug:post.slug},props:{post}}))
+}
+const {post}=Astro.props
+const {html,toc}=await render(post)
+const related=bySection(post.section)
+const index=related.findIndex(item=>item.slug===post.slug)
+const older=related[index+1]
+const newer=related[index-1]
+---
+<Shell title={post.title} active={post.section} description={post.summary}>
+  <div class:list={['post-page',{'with-toc':toc.length>=3}]}>
+    <article>
+      <a class="back" href={href(post.section+'/')}><ArrowLeft size={16}/>{sections[post.section]}</a>
+      <h1>{post.title}</h1>
+      <div class="meta"><span>{post.tag}</span><i/><time datetime={post.date}>{post.date.replaceAll('-','.')}</time><i/><Clock3 size={14}/>{post.minutes} 分钟</div>
+      {post.section==='about' && <p class="historic">这是一份保留于 2023 年的旧版自我介绍。</p>}
+      <div class="prose" set:html={html}></div>
+      <div class="next">
+        {older && <a href={older.path}><ArrowLeft size={17}/>{older.title}</a>}
+        {newer && <a href={newer.path}>{newer.title}<ArrowRight size={17}/></a>}
+      </div>
+    </article>
+    {toc.length>=3 && <aside class="toc"><strong>本文目录</strong>{toc.map(h=><a href={'#'+h.id}>{h.text}</a>)}</aside>}
+  </div>
+</Shell>

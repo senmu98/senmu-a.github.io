@@ -1,0 +1,47 @@
+---
+import { ArrowRight, ArrowUpRight, Github, Rss, BookOpen, Newspaper, Bookmark, Clock3 } from 'lucide-astro'
+import Shell from '../layouts/Shell.astro'
+import Rows from '../components/Rows.astro'
+import { posts, featured, href, github, bySection } from '../lib/data'
+const latest=posts.filter(p=>p.section!=='about').slice(0,6)
+---
+<Shell>
+  <section class="hero">
+    <img class="scenery" fetchpriority="high" src={href('art/forest.webp')} alt="" width="2172" height="724"/>
+    <div class="wrap greeting">
+      <div class="eyebrow"><i></i> SENMU’S JOURNAL</div>
+      <h1>你好，我是森木<span>。</span></h1>
+      <p>写代码，读论文，记录每周的学习与思考。</p>
+      <div class="social">
+        <a class="primary" href={href('about/')}>关于我 <ArrowRight size={17}/></a>
+        <a href={github} target="_blank" rel="noreferrer" title="GitHub" aria-label="GitHub"><Github size={21}/></a>
+        <a href={href('rss.xml')} title="RSS 订阅" aria-label="RSS 订阅"><Rss size={20}/></a>
+      </div>
+    </div>
+  </section>
+  <div class="wrap front">
+    <section>
+      <div class="sectitle"><h2><Bookmark size={21} strokeWidth={1.8}/>精选文章</h2><a href={href('notes/')}>全部文章 <ArrowRight size={16}/></a></div>
+      <div class="features">
+        {featured.map(f=><a class="story" href={f.post.path}>
+          <div class="cover"><img alt="" width="1024" height="427" src={href('art/'+f.image+'.webp')}/></div>
+          <div class="meta"><span>{f.label}</span><i/> <time datetime={f.post.date}>{f.post.date.replaceAll('-','.')}</time></div>
+          <h3>{f.title}<ArrowUpRight size={19}/></h3>
+          <p>{f.desc}</p>
+        </a>)}
+      </div>
+    </section>
+    <section class="below">
+      <div>
+        <div class="sectitle"><h2><Clock3 size={21}/>最近更新</h2><a href={href('archive/')}>时间归档 <ArrowRight size={16}/></a></div>
+        <Rows items={latest}/>
+      </div>
+      <aside class="reading"><h2>AI 阅读</h2>
+        {(['papers','news'] as const).map((key,i)=>{
+          const Icon = i?Newspaper:BookOpen
+          return <a href={href(key+'/')}><Icon size={23} strokeWidth={1.65}/><div><b>{i?'AI 资讯':'AI 论文'}</b><small>{bySection(key)[0]?.date || (i?'一线工程团队的实践与思考':'从智能体到开发工具')}</small></div><ArrowUpRight size={16}/></a>
+        })}
+      </aside>
+    </section>
+  </div>
+</Shell>
