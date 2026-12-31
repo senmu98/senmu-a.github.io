@@ -18,7 +18,7 @@
     "@types/markdown-it": "^14.1.2",
     "@types/node": "^24.0.0",
     "@types/sanitize-html": "^2.16.2",
-    "astro": "^5.16.0",
+    "astro": "^7.4.7",
     "gray-matter": "^4.0.3",
     "lucide-astro": "0.556.0",
     "markdown-it": "^14.1.0",
