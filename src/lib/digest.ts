@@ -7,6 +7,7 @@ function initDigest(root: HTMLElement) {
   const groups = all('[data-section]')
   const filters = all('[data-group]')
   const withCode = root.querySelector<HTMLButtonElement>('.code-filter')
+  const sourceFilter = root.querySelector<HTMLSelectElement>('.source-filter')
   const archive = root.querySelector<HTMLDetailsElement>('details')
   const {unit, label:kind} = root.dataset
   const savedOnly = get('.saved-filter')
@@ -48,7 +49,8 @@ function initDigest(root: HTMLElement) {
       let count = 0
       for (const row of section.querySelectorAll<HTMLElement>('.issue-row')) {
         const text = (row.textContent + ' ' + name).toLowerCase()
-        row.hidden = (!!group && group !== name) || (onlySaved && !saved.has(row.id)) || (onlyCode && !row.dataset.code) || !words.every(w=>text.includes(w))
+        const matchesSource = !sourceFilter?.value || [...row.querySelectorAll<HTMLElement>('[data-source]')].some(el=>el.dataset.source===sourceFilter.value)
+        row.hidden = !matchesSource || (!!group && group !== name) || (onlySaved && !saved.has(row.id)) || (onlyCode && !row.dataset.code) || !words.every(w=>text.includes(w))
         if (!row.hidden) count++
       }
       section.hidden = !count
@@ -64,6 +66,7 @@ function initDigest(root: HTMLElement) {
   }
   function reset() {
     input.value = ''
+    if (sourceFilter) sourceFilter.value = ''
     group = ''
     onlySaved = false
     onlyCode = false
@@ -103,6 +106,7 @@ function initDigest(root: HTMLElement) {
     read(reading.findIndex(row=>row.id === current) + delta)
   }
   input.oninput = filter
+  if (sourceFilter) sourceFilter.onchange = filter
   for (const btn of filters) btn.onclick = () => {
     group = btn.dataset.group!
     filter()

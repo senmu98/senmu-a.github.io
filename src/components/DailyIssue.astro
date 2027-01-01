@@ -11,6 +11,7 @@ const papers = 'listUrl' in issue ? issue : undefined
 const questions = 'questions' in issue ? issue.questions : []
 const { groups, lead } = issue
 const items = groups.flatMap<NewsItem | Paper>(group=>group.items)
+const sources = [...new Set(items.flatMap(item=>'source' in item ? item.labels?.sources ?? [] : []))]
 const codeCount = items.filter(item=>'code' in item && item.code).length
 const picks = groups.find(group=>group.name==='优先读')?.items ?? []
 const label = papers ? '论文' : '资讯'
@@ -64,6 +65,10 @@ const pad = (n:number) => String(n).padStart(2,'0')
   <div class="digest-tools interactive">
     <div class="tool-line">
       <label class="query"><Search size={16}/><input type="search" placeholder={papers?'搜索论文标题、研究方向或 arXiv 编号':'搜索本期标题、来源或关键词'} aria-label={'搜索本期'+label} autocomplete="off"/></label>
+      {sources.length>1 && <select class="source-filter" aria-label="按收录来源筛选">
+        <option value="">全部来源</option>
+        {sources.map(source=><option value={source}>{source}</option>)}
+      </select>}
       {papers && codeCount>0 && <button type="button" class="code-filter" aria-pressed="false"><Code2 size={16}/> 有代码 <span>{codeCount}</span></button>}
       <button type="button" class="saved-filter" aria-pressed="false"><Bookmark size={15}/> 本期待读 <span data-total>0</span></button>
       <div class="density" role="group" aria-label="显示密度">

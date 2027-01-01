@@ -1,0 +1,92 @@
+{
+  "https://hub.baai.ac.cn/view/61307": {
+    "sources": [
+      "智源社区",
+      "新智元"
+    ],
+    "topics": [
+      "Claude Code"
+    ]
+  },
+  "https://github.com/hatchet-dev/hatchet": {
+    "sources": [
+      "GitHub Trending"
+    ],
+    "topics": [
+      "Agent"
+    ]
+  },
+  "https://github.com/shinyobjectz/raea": {
+    "sources": [
+      "GitHub Trending"
+    ],
+    "topics": [
+      "TypeScript"
+    ]
+  },
+  "https://arxiv.org/abs/2612.49652v1": {
+    "sources": [
+      "arXiv cs.AI"
+    ],
+    "topics": [
+      "Agent",
+      "large language model"
+    ]
+  },
+  "https://vllm.ai/blog/2026-12-28-vllm-router-agent-aware-scheduling": {
+    "sources": [
+      "Hacker News"
+    ],
+    "topics": [
+      "Agent"
+    ]
+  },
+  "https://arxiv.org/abs/2612.49550v1": {
+    "sources": [
+      "arXiv cs.AI"
+    ],
+    "topics": [
+      "Multimodal"
+    ]
+  },
+  "http://www.geekpark.net/news/376182": {
+    "sources": [
+      "极客公园"
+    ],
+    "topics": []
+  },
+  "https://hellogithub.com/repository/pierridotite/mobile-agent-testers": {
+    "sources": [
+      "HelloGitHub"
+    ],
+    "topics": [
+      "Agent"
+    ]
+  },
+  "https://hellogithub.com/repository/ccch1mneyyy/dsh-Go": {
+    "sources": [
+      "HelloGitHub"
+    ],
+    "topics": [
+      "AI 编程"
+    ]
+  },
+  "https://github.com/0x0funky/agent-sprite-forge": {
+    "sources": [
+      "GitHub Trending"
+    ],
+    "topics": [
+      "Agent",
+      "Agent Skills",
+      "Skills"
+    ]
+  },
+  "https://github.com/firecrawl/firecrawl": {
+    "sources": [
+      "GitHub Trending"
+    ],
+    "topics": [
+      "Agent"
+    ]
+  }
+}

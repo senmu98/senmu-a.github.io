@@ -2,6 +2,7 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { parseNews } from '../src/lib/news.ts'
+import { keepNewsIds, newsLabels } from './news-import.mjs'
 import { parsePapers } from '../src/lib/papers.ts'
 const read=f=>readFile(f,'utf8')
 const base=new URL(process.env.SITE_URL || 'https://senmu98.github.io/').pathname.replace(/\/?$/,'/')
@@ -22,6 +23,16 @@ assert.equal(parse(sample + '值得追问\n问题 [N002]\n推论'),undefined)
 assert.equal(parse(sample.replace('https://example.org/','javascript:alert(1)')),undefined)
 assert.equal(parse(sample + '[N001] 重复\n副本\nhttps://example.org/'),undefined)
 assert.equal(parse('旧版简报'),undefined)
+const date = '2026-12-31'
+const replacement = sample.replace('N001','N002')+'[N001] 新内容\n摘要\nhttps://example.org/new\n值得追问\n问题 [N002] [N001]\n依据'
+const revised = keepNewsIds(sample,replacement,date)
+assert.deepEqual(parse(revised).questions[0].refs,['N001','N003'])
+assert.equal(keepNewsIds(revised,replacement,date),revised)
+const ledger = {date,items:[{id:'N001',headline:'标题',primary_url:'https://example.org/',primary_source:'示例 RSS',sources:[{name:'示例'}],focus_hits:['前端'],analysis:'不导入'}]}
+const labels = newsLabels(sample,date,ledger)
+assert.deepEqual(labels,{'https://example.org/':{sources:['示例'],topics:['前端']}})
+assert.throws(()=>newsLabels(sample,date,{...ledger,date:'2026-12-30'}))
+assert.throws(()=>newsLabels(sample.replace('标题','另一条'),date,ledger))
 const newsFiles = (await readdir('imports/news')).filter(n=>n.endsWith('_community_brief.txt')).sort().reverse()
 for (const name of newsFiles) {
   const date = name.slice(0,10)
@@ -38,7 +49,12 @@ for (const name of newsFiles) {
   assert.deepEqual(ids,Array.from(brief.matchAll(/^\[(N\d+)\]\s/gm),m=>m[1]))
   const targets = [html]
   if (name===newsFiles[0]) targets.push(await read('dist/news/index.html'))
+  const metadata = await read('imports/news/'+date+'_labels.json').then(JSON.parse).catch(e=>{
+    if(e.code!=='ENOENT')throw e
+  })
+  const channels = new Set(issue.groups.flatMap(g=>g.items.flatMap(item=>metadata?.[item.url]?.sources??[])))
   for (const doc of targets) {
+    assert.equal(doc.includes('class="source-filter"'),channels.size>1)
     assert.equal((doc.match(/class="issue-row"/g)||[]).length,ids.length)
     for (const id of ids) assert(doc.includes('id="'+id+'"'))
     for (const q of issue.questions) for(const ref of q.refs) assert(doc.includes('href="#'+ref+'"'))

@@ -64,7 +64,9 @@ body:has(.digest) .wrap, .column.issue-archive {width:min(calc(100% - 80px),var(
 /* Controls stay within the edition and leave the archive unoccluded. */
 .digest-tools {position:sticky;top:0;z-index:2;background:var(--paper);padding:13px 0 12px;border-bottom:1px solid var(--edge)}
 .tool-line {gap:10px;font-size:13px;color:var(--text)}
-.tool-line button,.digest .query {height:36px;background:var(--blank);border:1px solid var(--edge);border-radius:4px;padding:0 12px}
+.tool-line button,.digest .query,.source-filter {height:36px;background:var(--blank);border:1px solid var(--edge);border-radius:4px;padding:0 12px}
+.source-filter {font:inherit;color:var(--ink);max-width:155px;cursor:pointer}
+.news-info {margin-top:18px}
 .digest .query {flex:1;min-width:0;gap:9px;color:var(--dim)}
 .digest .query:focus-within {border-color:var(--key);box-shadow:0 0 0 1px var(--key)}
 .query input {min-width:0;flex:1;outline:none;color:var(--ink);font-size:14px}
@@ -100,7 +102,7 @@ body:has(.digest) .wrap, .column.issue-archive {width:min(calc(100% - 80px),var(
 .digest.ready .item-text h3 [data-read]::after {content:"";position:absolute;inset:0}
 .item-text h3 small {display:inline-flex;align-items:center;gap:3px;color:var(--green);font:500 11px/1.6 var(--sans);background:color-mix(in srgb,var(--green) 9%,transparent);padding:1px 6px;border-radius:3px}
 .item-text .item-body>p {color:var(--dim);font-size:14px;line-height:1.75;margin-top:5px;max-width:67em;text-wrap:pretty}
-.digest.ready .item-text :is(.extra,.paper-info),.digest.compact .item-text .item-body,.digest.compact .origin span {display:none}
+.digest.ready .item-text :is(.extra,.paper-info,.news-info),.digest.compact .item-text .item-body,.digest.compact .origin span {display:none}
 .digest.compact .issue-row {padding-block:11px}
 .digest .item-actions {align-self:center;color:var(--dim);gap:8px;justify-content:end;pointer-events:none}
 .digest .flag {pointer-events:auto;position:relative;z-index:1;justify-content:center;border-radius:4px}
@@ -170,6 +172,9 @@ body:has(.digest) .wrap, .column.issue-archive {width:min(calc(100% - 80px),var(
   .digest-tools {padding-block:10px;position:static}
   .tool-line {flex-wrap:wrap;gap:7px;justify-content:space-between}
   .tool-line .query {flex-basis:100%;height:40px}
+  .source-filter {max-width:30%;padding:0 4px;font-size:12px}
+  .tool-line:has(.source-filter) .saved-filter {padding:0 6px}
+  .tool-line:has(.source-filter) .density button {padding:0 6px}
   .query input {font-size:16px}
   .query input::placeholder {font-size:14px}
   .digest .categories {justify-content:start;gap:6px;margin-top:12px}

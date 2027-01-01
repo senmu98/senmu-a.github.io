@@ -2,6 +2,7 @@
 // fall back to the original plain-text page so no lines silently disappear.
 const sections = ['优先读', '工程与研究', '产品与行业', '开源工具'] as const
 type Section = typeof sections[number]
+export type NewsLabels = Record<string, { sources: string[]; topics: string[] }>
 export interface NewsItem {
   id: string
   title: string
@@ -10,6 +11,7 @@ export interface NewsItem {
   experiment?: string
   url: string
   source: string
+  labels?: NewsLabels[string]
 }
 export interface Issue {
   lead: string
@@ -26,11 +28,14 @@ function sourceName(url: URL) {
   }
   if (host === 'huggingface.co' && url.pathname.startsWith('/papers/')) return 'HF Papers'
   if (host === 'ithome.com') return 'IT之家'
+  if (host === 'hellogithub.com') return 'HelloGitHub'
+  if (host === 'hub.baai.ac.cn') return '智源社区'
+  if (host === 'geekpark.net') return '极客公园'
   if (host === 'arxiv.org') return 'arXiv'
   return host
 }
 
-export function parseNews(text: string, date: string): Issue | undefined {
+export function parseNews(text: string, date: string, labels?: NewsLabels): Issue | undefined {
   const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
   if (!lines[0]?.includes(date) || lines[1] !== '今日速览') return
   const groups: Issue['groups'] = []
@@ -57,7 +62,7 @@ export function parseNews(text: string, date: string): Issue | undefined {
       const link = new URL(url)
       if (link.username || link.password) return
       ids.add(id)
-      items.push({id, title, summary, analysis, experiment, url, source:sourceName(link)})
+      items.push({id, title, summary, analysis, experiment, url, source:sourceName(link), labels:labels?.[url]})
     }
     if (!items.length) return
     groups.push({name,items})

@@ -1,5 +1,5 @@
 import matter from 'gray-matter'
-import { parseNews, type Issue as NewsIssue } from './news'
+import { parseNews, type Issue as NewsIssue, type NewsLabels } from './news'
 import { parsePapers, type PaperIssue } from './papers'
 
 export type Issue = NewsIssue | PaperIssue
@@ -20,6 +20,7 @@ export type Post = {
 
 const notes = import.meta.glob('../writing/**/*.md', { query: '?raw', eager: true, import: 'default' }) as Record<string,string>
 const daily = import.meta.glob('../../imports/{papers/*.md,news/*.txt}', { query: '?raw', eager: true, import: 'default' }) as Record<string,string>
+const labels = import.meta.glob('../../imports/news/*_labels.json', { eager: true, import: 'default' }) as Record<string, NewsLabels>
 const undated: Record<string,string> = {
   // First public commits of the two posts with no front matter.
   'docs/deeply/serverless': '2025-03-15', 'docs/interview/otherInfo': '2025-03-16',
@@ -56,12 +57,15 @@ for(const [key,raw] of Object.entries(daily)){
   const date = match[2]
   const body = section === 'news' ? raw : raw.replace(/^# .+[\r\n]+/,'')
   const post = article(section+'/'+date, (section === 'papers' ? 'Hugging Face 论文日报' : 'AI 资讯简报') + ' · '+date, date, body, section)
-  post.issue = section === 'news' ? parseNews(body,date) : parsePapers(raw,date)
+  post.issue = section === 'news' ? parseNews(body,date,labels[key.replace('_community_brief.txt','_labels.json')]) : parsePapers(raw,date)
   if (post.issue) {
     post.title = (section === 'news' ? 'AI 资讯日报' : 'AI 论文选读') + ' · ' + date
     if (post.issue.lead) post.summary = post.issue.lead.slice(0,110)
     if ('listUrl' in post.issue) {
       post.search += ' ' + post.issue.groups.flatMap(g=>g.items.map(item=>item.arxiv)).join(' ')
+    } else {
+      const terms = post.issue.groups.flatMap(g=>g.items.flatMap(({labels})=>labels ? [...labels.sources,...labels.topics] : []))
+      post.search += ' ' + [...new Set(terms)].join(' ')
     }
   } else console.warn('日报使用原文排版',key)
   entries.push(post)

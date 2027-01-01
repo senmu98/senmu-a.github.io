@@ -23,6 +23,10 @@ const { items } = Astro.props
         </h3>
         <div class="item-body">
           {item.summary && <p>{item.summary}</p>}
+          {news?.labels && <div class="news-info">
+            <div class="evidence"><b>收录来源</b>{news.labels.sources.map(source=><span data-source={source}>{source}</span>)}</div>
+            {news.labels.topics.length>0 && <div class="topics" aria-label="相关方向">{news.labels.topics.map(topic=><span>{topic}</span>)}</div>}
+          </div>}
           {news?.analysis && <div class="extra"><strong>为什么值得看</strong><p>{news.analysis}</p></div>}
           {news?.experiment && <div class="extra try"><strong>可以试试</strong><p>{news.experiment}</p></div>}
           {paper && <div class="paper-info">
