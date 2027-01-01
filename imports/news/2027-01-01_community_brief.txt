@@ -1,0 +1,63 @@
+森木 AI 日报 · 2027-01-01 · 约 5 分钟
+
+今日速览
+今天的线索集中在两件事：一是 Agent 从“能演示”走向“怎么长期活下来与怎么评测”（包括离线评测失真、陈旧状态交接与企业级闲置率）；二是编码助手与桌面 GUI Agent 继续往工作流与低成本部署下沉。
+
+优先读
+
+[N004] 报告称企业已启用 Agent 中 76% 连续 60 天零执行
+极客公园引述 Arrakis Security 报告：追踪数千个企业生产环境 AI Agent 12 周后，76% 已连续 60 天无任务执行，44% 沉睡超 180 天。
+为什么值得看 · 启用数量不等于真实留存。很多 Agent 卡在权限、数据接入或缺少明确失败恢复路径上，上线后很快沦为“一次性演示”。统计口径源自安全公司外部追踪，是否涵盖内部自研脚本未在摘要披露。
+可以试试 · 抽查你常用的一批自动化脚本或 Skill，统计过去 30 天真实触发次数与人工接管率；只保留触发稳定且可核对结果的任务。
+http://www.geekpark.net/news/376088
+
+[N007] 离线评测可能选错上下文学习型 Agent
+HF 论文（2612.45616）指出：让候选 Agent 读取他人采集的固定历史并只评下一步决策时，离线评测可能挑错上下文学习型 Agent。
+为什么值得看 · 离线回放切断了“动作改变状态”的反馈闭环，对强依赖交互纠偏与记忆更新的 Agent 容易高估模仿者、低估会主动试错和自我修正的系统。
+可以试试 · 挑 10 条历史排障/编码任务，分别用“固定日志续写”和“沙箱端到端执行”对比两个候选提示词，记录排名是否翻转。
+https://huggingface.co/papers/2612.45616
+
+[N006] 从真实 Vibe Coding 会话里收割可复现 SWE 基准
+HF 论文（2611.02440）讨论如何把团队日常对话式编码会话中的交互日志，转化为来自自身仓库的可复现评测任务。
+为什么值得看 · 通用公开榜单和团队真实代码库分布差距大。把历史真实踩坑会话沉淀为回归任务，比继续追逐外部排行榜更能反映实际编码助手的退化。
+可以试试 · 从本周真实修过的一个 Bug 中抽出“初始 Commit + 失败测试 + 预期行为”做成一条本地回归用例，对比改动前后的通过率与耗时。
+https://huggingface.co/papers/2611.02440
+
+工程与研究
+[N009] vLLM-Router 探索面向 Agent 程序的调度
+vLLM 博客讨论《From Requests to Programs》：在 vLLM-Router 中引入 Agent 感知调度（来源：HN 讨论，摘要信息有限）。
+https://vllm.ai/blog/2026-12-28-vllm-router-agent-aware-scheduling
+[N010] 腾讯优图公布 GUI-only 桌面 Agent Youtu-VL-GUI
+智源社区标题信息：Youtu-VL-GUI 总参 35B、每 token 激活 3B，模型与 Freedive 代码尚未放出（无正文摘要）。
+https://hub.baai.ac.cn/view/61318
+[N019] 研究关注人类与模拟用户如何回答 Agent 澄清问题
+arXiv 2612.49042v1 分析 Agent 在需求不明确时停下来提问（尤其是多选菜单形式）时，真实用户与模拟用户的应答差异。
+https://arxiv.org/abs/2612.49042v1
+[N016] AI 辅助编程中的威胁防护配置研究
+arXiv 2612.49152v1 指出过度依赖编码助手可能绕过程序员原本会做的注意力检查、理解与安全判断。
+https://arxiv.org/abs/2612.49152v1
+[N024] “零误操作”不等于鲁棒：聚焦陈旧状态交接
+HF 论文（2612.45789）指出：面对可能已陈旧的交接状态，仅考核“无未授权副作用”或“任务完成”单一指标都会误导评测。
+https://huggingface.co/papers/2612.45789
+
+产品与行业
+[N005] 新一代编码模型把视频制作变成代码协作任务
+极客公园报道：OpenAI 让 GPT-6.3 Astra 参与制作发布视频，在 Codex 对话中用 Python 写界面动画并在 Blender 中搭建三维模型。
+http://www.geekpark.net/news/376029
+[N032] Swyx 公布 2027 首场 AI Engineer 议题方向
+Swyx 在 X 公布首场 @AIE 2027 的赛道主题已定，覆盖 Evals、Graphs、Security、Frontier AI 等方向。
+https://x.com/swyx/status/2138431656059109403
+
+开源工具
+[N034] GitHub 员工分享日常使用的 Copilot Skills
+GitHub Blog 文章分享 5 名员工如何在日常工作中使用和构建可复用 Skill。
+https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day
+[N035] 如何用 Evals 持续改进日常 Copilot Skills
+GitHub Blog 发布分步指南，介绍如何通过评测体系验证和迭代自己编写的 Skills。
+https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective
+
+值得追问
+既然企业 Agent 沉睡率高、离线回放又容易选错模型，团队该先补哪种最小观测？ [N004] [N007] [N024]
+N004 暴露了“上线即闲置”，N007 和 N024 则指出单目标/固定历史评测容易误判交互型 Agent。先盯真实调用率与端到端复现成功率，可能比继续堆功能更紧迫。
+日常编码对话日志变成内部基准后，怎样避免把旧习惯固化成错误标尺？ [N006] [N016]
+N006 把真实 Vibe Coding 会话转为可复现任务，但 N016 提示过度依赖助手会跳过安全判断。沉淀基准时最好把测试断言与安全配置检查一起纳入。
